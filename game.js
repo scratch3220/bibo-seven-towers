@@ -184,9 +184,9 @@ function scheduleEnemy() {
   clearTimeout(wait);
   if (mode !== "enemy" || $("menu").open || document.hidden) return;
   const urgent = actor.charging || trapReady || living(allies).some(hero => hero.energy >= 100);
-  const delay = urgent ? 3200 : actor.broken ? 740 : 1480;
-  wait = setTimeout(enemyTurn, urgent ? Math.max(2100, delay / speed) : delay / speed);
-  $("game").style.setProperty("--turn-time", (urgent ? Math.max(2100, delay / speed) : delay / speed) + "ms");
+  const delay = urgent ? 2400 : actor.broken ? 450 : 900;
+  wait = setTimeout(enemyTurn, urgent ? Math.max(1500, delay / speed) : delay / speed);
+  $("game").style.setProperty("--turn-time", (urgent ? Math.max(1500, delay / speed) : delay / speed) + "ms");
 }
 
 function completeTurn(active) {
