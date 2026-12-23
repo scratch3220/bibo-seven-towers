@@ -29,7 +29,14 @@
 - game.js 處理角色、敵人、回合與劇情。
 - ui.js 處理目標選取、傷害預覽及選單。
 - audio.js 提供離線合成音效。
+- logger.js 收集瀏覽器錯誤與遊戲流程事件，送到 /api/log。
+- api/log.js 是 Vercel Function，把每筆上報印成一行日誌。
+- build.py 重新打包單檔版（`python build.py`）。
 - assets 存放像素角色、怪物與背景。
 - 鼻寶與七座原罪塔.html 內嵌遊戲程式、圖片與音效，可獨立分享。
+
+## 客戶端日誌
+
+Vercel 部署版會由 logger.js 攔截 JS 錯誤、Promise 拒絕、資源載入失敗，以及 battle_start、battle_win、battle_lose、battle_phase、tower_clear、game_clear 等流程事件，批次 POST 到 /api/log。在 Vercel 專案的 Logs 頁面搜尋 `bibo-log` 即可看到，每行帶 session id（分頁層級，重新整理不變）、時間、事件與裝置資訊。單檔版以 file:// 離線開啟時不會上報。
 
 角色與場景圖片由 ImageGen 製作，Boss 造型依使用者提供的怪物素材改編。

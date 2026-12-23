@@ -85,6 +85,7 @@ function loadGame() {
   soundEnabled = saved?.soundEnabled !== false;
   gameAudio.setEnabled(soundEnabled);
   start(Math.floor(at / 3), at % 3);
+  track("session_start", { level: at, furthest, speed, sound: soundEnabled });
 }
 
 function record(line) {
@@ -92,6 +93,10 @@ function record(line) {
   message = line;
   logEntries.push(line);
   if (logEntries.length > 60) logEntries.shift();
+}
+
+function track(name, data) {
+  if (typeof clientLog !== "undefined") clientLog.event(name, data);
 }
 
 function enemy([name, hp, toughness, speed, weak], id) {
@@ -146,6 +151,7 @@ function start(chapter, encounter = 0) {
   $("chapter").textContent = chapterData.title;
   $("wave").textContent = "第" + ["五", "六", "七"][index] + "塔　／　" + waveTitles[stage] + "　" + (stage + 1) + " / 3";
   $("game").dataset.tower = index;
+  track("battle_start", { level: index * 3 + stage, tower: index + 1, stage: stage + 1, wave: waveTitles[stage], foes: enemies.map(unit => unit.name).join("、") });
   if (!stage) {
     record(openers[index]);
     advance();
@@ -569,6 +575,7 @@ function enemyTurn() {
 function lose(reason) {
   clearTimeout(wait);
   mode = "lost";
+  track("battle_lose", { level: index * 3 + stage, tower: index + 1, stage: stage + 1 });
   gameAudio.play("lose");
   render();
   scene("戰鬥失敗", "隊伍倒下了", reason, "重試本場", () => start(index, stage));
@@ -580,6 +587,7 @@ function checkProgress(completedAction) {
     mode = "detonation";
     message = "煙爐監工倒下，爐心即將爆炸！全隊各受 55 傷害。消耗 2 戰技點可將傷害降至 31，原本的防禦也有效。";
     popup("爐心過載");
+    track("battle_phase", { level: index * 3 + stage, phase: "detonation" });
     render();
     return true;
   }
@@ -593,6 +601,7 @@ function checkProgress(completedAction) {
     clearTimeout(wait);
     if (completedAction) completedAction.at += 10000 / completedAction.speed;
     message = "鼻寶快睡著了。霧裡傳來一句話：『我們把你那碗留著。』";
+    track("battle_phase", { level: index * 3 + stage, phase: "wake" });
     render();
     return true;
   }
@@ -604,12 +613,14 @@ function checkProgress(completedAction) {
     enemies.push(remnant);
     selected = remnant.id;
     message += " 幻心魅影重組了回光殘鏡，主鏡再度獲得護盾。";
+    track("battle_phase", { level: index * 3 + stage, phase: "remnant" });
   }
   if (living(enemies).length) return false;
   if (stage === 2 && index === 2) {
     mode = "farewell";
     clearTimeout(wait);
     message = "鼻寶走到主鏡前。『我那天還沒跟你說，那碗湯很好喝。』";
+    track("battle_phase", { level: index * 3 + stage, phase: "farewell" });
     render();
   } else win();
   return true;
@@ -618,6 +629,8 @@ function checkProgress(completedAction) {
 function win(extra = "") {
   clearTimeout(wait);
   mode = "won";
+  track("battle_win", { level: index * 3 + stage, tower: index + 1, stage: stage + 1, actions: attackCount });
+  if (stage === 2) track("tower_clear", { tower: index + 1, title: chapters[index].title });
   gameAudio.play("win");
   render();
   if (stage < 2) {
@@ -627,9 +640,12 @@ function win(extra = "") {
   }
   scene("戰鬥結束", chapters[index].title, chapters[index].victory, index < 2 ? "前往下一座塔" : "登上塔頂", () => {
     if (index < 2) start(index + 1);
-    else scene("塔頂", "三道光", "三座塔的光在山谷上空匯聚。鼻寶握緊破曉之劍。", "把劍插入塔頂", () => {
-      scene("終章", "回家吃飯", "三道光展開成守護山谷的結界。\n『傲慢、懶惰、迷戀，全都打完了！今天晚餐吃大餐！』\n『你看看天色！再晚一點就吃早飯了！』\n鼻寶踩上滑板差點跌倒，最後夾著它走向那扇還亮著燈的窗。", "從傲慢之塔重玩", () => start(0));
-    });
+    else {
+      track("game_clear", { actions: attackCount });
+      scene("塔頂", "三道光", "三座塔的光在山谷上空匯聚。鼻寶握緊破曉之劍。", "把劍插入塔頂", () => {
+        scene("終章", "回家吃飯", "三道光展開成守護山谷的結界。\n『傲慢、懶惰、迷戀，全都打完了！今天晚餐吃大餐！』\n『你看看天色！再晚一點就吃早飯了！』\n鼻寶踩上滑板差點跌倒，最後夾著它走向那扇還亮著燈的窗。", "從傲慢之塔重玩", () => start(0));
+      });
+    }
   });
 }
 
