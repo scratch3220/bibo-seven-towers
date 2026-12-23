@@ -16,7 +16,7 @@ const chapters = [
     victory: "鼻寶沿著劍劈出的石磚追上夢魘。霧散了，循環的鳥叫也停了。\n『我答應過大家，今晚要回去吃飯。』" },
   { title: "迷戀之鏡像大廳", art: "mirror", tint: "#734472", intro: "最想念的家人替鼻寶拉開椅子。\n『我一直替你留著位子。把劍放下吧。』\n真理之鏡照出她身後的裂縫。",
     enemy: ["幻心魅影", 460, 118, 120, ["曙光", "暖焰"]],
-    victory: "劍光穿過幻影，主鏡碎成金色光點。七座塔開始崩解。" }
+    victory: "劍光穿過幻影，主鏡碎成金色光點。塔頂的結界開始崩解。" }
 ];
 const encounters = [
   { art: "factory", enemy: ["煙爐監工", 340, 106, 112, ["疾風", "暖焰"]],
@@ -71,7 +71,7 @@ const openers = [
 
 function saveProgress() {
   try {
-    localStorage.setItem("bibo.towers.v2", JSON.stringify({ at: index * 3 + stage, furthest, speed, soundEnabled }));
+    localStorage.setItem("bibo.towers.v2", JSON.stringify({ at: Math.max(index * 3 + stage, furthest), furthest, speed, soundEnabled }));
   } catch { /* Some local-file browsers disable storage. Keep the current session playable. */ }
 }
 
@@ -627,8 +627,8 @@ function win(extra = "") {
   }
   scene("戰鬥結束", chapters[index].title, chapters[index].victory, index < 2 ? "前往下一座塔" : "登上塔頂", () => {
     if (index < 2) start(index + 1);
-    else scene("塔頂", "七道光", "七座塔的光在山谷上空匯聚。鼻寶握緊破曉之劍。", "把劍插入塔頂", () => {
-      scene("終章", "回家吃飯", "七道光展開成守護山谷的結界。\n『七宗罪打完了！今天晚餐吃大餐！』\n『你看看天色！再晚一點就吃早飯了！』\n鼻寶踩上滑板差點跌倒，最後夾著它走向那扇還亮著燈的窗。", "從傲慢之塔重玩", () => start(0));
+    else scene("塔頂", "三道光", "三座塔的光在山谷上空匯聚。鼻寶握緊破曉之劍。", "把劍插入塔頂", () => {
+      scene("終章", "回家吃飯", "三道光展開成守護山谷的結界。\n『傲慢、懶惰、迷戀，全都打完了！今天晚餐吃大餐！』\n『你看看天色！再晚一點就吃早飯了！』\n鼻寶踩上滑板差點跌倒，最後夾著它走向那扇還亮著燈的窗。", "從傲慢之塔重玩", () => start(0));
     });
   });
 }

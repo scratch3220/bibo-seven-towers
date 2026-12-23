@@ -51,7 +51,7 @@ function shotInfo(hero, foe, kind) {
     const lowest = living(allies).sort((a,b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     return lowest.name + " ＋" + Math.min(38, lowest.maxHp - lowest.hp) + "・解眠";
   }
-  if (hero.id === 1 && trapReady && !trapTriggered && kind !== "basic") return "滑板擊倒 70";
+  if (hero.id === 1 && trapReady && !trapTriggered && kind !== "basic") return "滑板擊倒 70・打斷重拳";
   const [power, tough] = kind === "basic" ? [24, 24] : kind === "ultimate" ? [77, 64] : [hero.id === 0 ? 52 : 41, 52];
   const plan = damagePlan(foe, hero.element, power, tough);
   let result = plan.dealt + " 傷害";
@@ -198,7 +198,7 @@ function showMenu(page) {
   $("menuTitle").textContent = title;
   let html;
   if (page === "map") {
-    html = '<p>鼻寶已通過前四座塔。選擇已抵達的關卡可從該場開頭重玩。</p>' +
+    html = '<p>鼻寶已抵達三座塔。選擇已抵達的關卡可從該場開頭重玩。</p>' +
       chapters.map((chapter,i) => '<h3>' + chapter.title + '</h3>' + [waveTitles[0],encounters[i].enemy[0],chapter.enemy[0]].map((title,j) => {
         const id = i * 3 + j;
         const current = i === index && j === stage;
