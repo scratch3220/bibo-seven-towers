@@ -5,10 +5,27 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0c1925">
   <title>鼻寶與七座原罪塔</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="game" aria-label="鼻寶與七座原罪塔">
+  <section id="welcome" aria-labelledby="welcomeTitle">
+    <div class="welcome-glow" aria-hidden="true"></div>
+    <div class="welcome-copy">
+      <p class="welcome-kicker">三座原罪塔・九場戰鬥・一隻滑板</p>
+      <h1 id="welcomeTitle"><span>鼻寶與</span>七座原罪塔</h1>
+      <p class="welcome-sub">握緊破曉之劍，和夥伴一起爬上塔頂。</p>
+      <div id="welcomeHeroes" class="welcome-heroes" aria-label="隊伍角色"></div>
+      <div class="welcome-actions">
+        <button id="startAdventure" class="gold">開始冒險</button>
+        <button id="howtoBtn">如何遊玩</button>
+      </div>
+      <p id="welcomeProgress" class="welcome-progress"></p>
+    </div>
+  </section>
+  <div id="wipe" aria-hidden="true"></div>
   <section class="battle" aria-label="戰場">
     <div class="landscape"></div>
     <div class="sparks" aria-hidden="true"></div>
@@ -63,6 +80,44 @@
   <dialog id="menu" aria-labelledby="menuTitle">
     <div class="menu-head"><h2 id="menuTitle"></h2><button id="close" aria-label="返回戰鬥" data-icon="close"></button></div>
     <div id="menuBody"></div>
+  </dialog>
+  <dialog id="howto" aria-labelledby="howtoTitle">
+    <div class="menu-head"><h2 id="howtoTitle">如何遊玩</h2><button id="howtoClose" aria-label="關閉說明" data-icon="close"></button></div>
+    <div class="howto-body">
+      <section>
+        <h3>遊戲目標</h3>
+        <p>傲慢、懶惰、迷戀三座原罪塔，每座三場戰鬥：<b>前庭守衛</b>、<b>守門首領</b>、<b>塔頂決戰</b>。用弱點削韌、擊破蓄力，把三座塔頂的結界全部打碎，帶鼻寶回家吃飯。</p>
+      </section>
+      <section>
+        <h3>隊伍特性</h3>
+        <div id="howtoParty" class="howto-party"></div>
+      </section>
+      <section>
+        <h3>韌性擊破與追擊</h3>
+        <ul class="howto-rules">
+          <li><b>弱點削韌</b>：用怪物頭上的金色屬性攻擊，削掉白色韌性條。</li>
+          <li><b>擊破</b>：韌性歸零後，敵人跳過下一次行動、取消蓄力，並多承受 12 點傷害。</li>
+          <li><b>追擊</b>：敵人還站著時按 <kbd>F</kbd> 追加 22 傷害；按 <kbd>G</kbd> 改為整隊蓄能（戰技點 ＋1、全隊能量 ＋15）。</li>
+          <li><b>戰技點</b>：三人共用，最多 5 點；普攻 ＋1，戰技 −1。能量滿 100 時，隨時能插入終結技。</li>
+        </ul>
+      </section>
+      <section>
+        <h3>操作按鍵</h3>
+        <table class="howto-keys">
+          <tbody>
+            <tr><th>點選怪物 / <kbd>←</kbd> <kbd>→</kbd></th><td>切換目標</td></tr>
+            <tr><th><kbd>Q</kbd></th><td>普攻（補 1 戰技點）</td></tr>
+            <tr><th><kbd>E</kbd></th><td>戰技（消耗 1 戰技點）</td></tr>
+            <tr><th><kbd>R</kbd></th><td>防禦（下次傷害減半）</td></tr>
+            <tr><th><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></th><td>插入終結技（能量滿 100）</td></tr>
+            <tr><th><kbd>F</kbd></th><td>追擊／互動（醒來、送滑板、最後一劍）</td></tr>
+            <tr><th><kbd>G</kbd></th><td>整隊蓄能／承受爐心爆炸</td></tr>
+            <tr><th><kbd>Esc</kbd></th><td>暫停與選單</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <button id="howtoDone" class="gold">知道了</button>
+    </div>
   </dialog>
 </main>
 <script src="logger.js"></script>

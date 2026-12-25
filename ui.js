@@ -288,8 +288,12 @@ document.addEventListener("visibilitychange", scheduleEnemy);
 document.addEventListener("keydown", event => {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
   gameAudio.unlock();
-  if ($("menu").open || $("story").open) return;
   const key = event.code;
+  if (!$("welcome").hidden) {
+    if (!$("howto").open && (key === "Enter" || key === "Space")) { event.preventDefault(); $("startAdventure").click(); }
+    return;
+  }
+  if ($("menu").open || $("story").open || $("howto").open) return;
   if (key === "Escape") { event.preventDefault(); showMenu("pause"); }
   if (key === "KeyQ") action("basic");
   if (key === "KeyE") action("skill");
@@ -308,5 +312,47 @@ for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = icon(e
 for (const name of [...arenas, "heroes-pixel", "bosses-pixel", "minions-pixel"]) {
   $("game").style.setProperty("--" + name, 'url("' + assetUrl(name) + '")');
 }
+
+function renderWelcome() {
+  $("welcomeHeroes").innerHTML = heroes.map((hero, id) =>
+    '<div class="hero-card"><span class="face">' + sprite({...hero, id}) + '</span><b>' + hero.name + '</b><small>' + hero.element + '</small></div>').join("");
+  const level = Math.min(Math.max(furthest, 0), 8);
+  $("welcomeProgress").textContent = furthest > 0
+    ? "上次進度　" + chapters[Math.floor(level / 3)].title + "・" + waveTitles[level % 3]
+    : "新的冒險，從傲慢之塔前庭開始。";
+}
+
+function renderHowto() {
+  $("howtoParty").innerHTML = heroes.map((hero, id) => {
+    const finisher = id === 2 ? "全隊回復 32 生命並解除困倦" : "單體 77 傷害，命中弱點削韌 64";
+    return '<div class="howto-hero"><span class="face">' + sprite({...hero, id}) + '</span><div><b>' + hero.name + '・' + hero.element +
+      '</b><small>普攻　' + hero.basic + '　／　戰技　' + hero.skill + '　／　終結技　' + hero.ultimate + '</small><p>' +
+      hero.skillHelp + '。終結技' + finisher + '。</p></div></div>';
+  }).join("");
+}
+
+$("startAdventure").onclick = () => {
+  const welcome = $("welcome");
+  if (welcome.classList.contains("leaving")) return;
+  gameAudio.unlock();
+  gameAudio.play("story");
+  welcome.classList.add("leaving");
+  setTimeout(() => {
+    welcome.hidden = true;
+    welcome.classList.remove("leaving");
+    beginGame();
+  }, 460);
+};
+$("howtoBtn").onclick = () => {
+  gameAudio.unlock();
+  gameAudio.play("select");
+  renderHowto();
+  if (!$("howto").open) $("howto").showModal();
+};
+$("howtoClose").onclick = () => $("howto").close();
+$("howtoDone").onclick = () => $("howto").close();
+$("howto").addEventListener("cancel", event => { event.preventDefault(); $("howto").close(); });
+
 loadGame();
+renderWelcome();
 

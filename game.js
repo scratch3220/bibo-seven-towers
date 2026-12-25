@@ -61,6 +61,7 @@ let logEntries = [];
 let speed = 1;
 let soundEnabled = true;
 let furthest = 0;
+let resumeAt = 0;
 let attackCount = 0;
 const waveTitles = ["前庭守衛", "守門首領", "塔頂決戰"];
 const openers = [
@@ -84,8 +85,14 @@ function loadGame() {
   speed = saved?.speed === 2 ? 2 : 1;
   soundEnabled = saved?.soundEnabled !== false;
   gameAudio.setEnabled(soundEnabled);
-  start(Math.floor(at / 3), at % 3);
-  track("session_start", { level: at, furthest, speed, sound: soundEnabled });
+  resumeAt = at;
+  track("welcome_shown", { level: at, furthest, speed, sound: soundEnabled });
+}
+
+// Called from the welcome screen; the battle only starts once the player enters.
+function beginGame() {
+  start(Math.floor(resumeAt / 3), resumeAt % 3);
+  track("session_start", { level: resumeAt, furthest, speed, sound: soundEnabled });
 }
 
 function record(line) {
@@ -116,6 +123,12 @@ function scene(label, title, dialogue, cta, callback) {
 
 function start(chapter, encounter = 0) {
   clearTimeout(wait);
+  if (mode) {
+    const wipe = $("wipe");
+    wipe.classList.remove("run");
+    void wipe.offsetWidth;
+    wipe.classList.add("run");
+  }
   $("finisher").classList.remove("cast");
   $("impact").classList.remove("pop");
   $("combatFlash").classList.remove("pop");

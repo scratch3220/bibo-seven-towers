@@ -26,6 +26,12 @@ link = '<link rel="stylesheet" href="style.css">'
 assert link in html, "index.html lost its stylesheet link"
 html = html.replace(link, "<style>\n" + css + "\n</style>")
 
+favicon_path = os.path.join(ROOT, "assets", "favicon.png")
+if os.path.exists(favicon_path):
+    with open(favicon_path, "rb") as handle:
+        favicon = "data:image/png;base64," + base64.b64encode(handle.read()).decode("ascii")
+    html = html.replace('href="assets/favicon.png"', 'href="' + favicon + '"')
+
 art_json = ""
 if os.path.exists(OUT):
     match = re.search(r"globalThis\.embeddedGameArt = (\{.*?\});", io.open(OUT, encoding="utf-8").read(), flags=re.S)

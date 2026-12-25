@@ -25,7 +25,7 @@
 
 ## 專案內容
 
-- index.html 與 style.css 提供戰場及操作介面。
+- index.html 與 style.css 提供歡迎標題畫面、如何遊玩說明、戰場及操作介面；favicon 取自鼻寶的像素圖（assets/favicon.png）。
 - game.js 處理角色、敵人、回合與劇情。
 - ui.js 處理目標選取、傷害預覽及選單。
 - audio.js 提供離線合成音效。
